@@ -1,10 +1,10 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os, sys
 
-HERE = os.path.abspath(SPECPATH)       # windows/
-ROOT = os.path.dirname(HERE)           # repo root
+HERE = os.path.abspath(SPECPATH)
+ROOT = os.path.dirname(HERE)
 
-DIST_DIR   = os.path.join(ROOT, 'dist')    # built by npm
+DIST_DIR   = os.path.join(ROOT, 'dist')
 SERVER_DIR = os.path.join(ROOT, 'server')
 
 a = Analysis(
@@ -12,8 +12,12 @@ a = Analysis(
     pathex=[SERVER_DIR],
     binaries=[],
     datas=[(DIST_DIR, 'dist')],
-    hiddenimports=['flask','werkzeug','werkzeug.serving','werkzeug.routing',
-                   'werkzeug.middleware','jinja2','click','itsdangerous'],
+    hiddenimports=[
+        'flask', 'werkzeug', 'werkzeug.serving', 'werkzeug.routing',
+        'werkzeug.middleware', 'jinja2', 'click', 'itsdangerous',
+        'pystray', 'pystray._win32', 'PIL', 'PIL.Image', 'PIL.ImageDraw',
+        'tkinter', 'tkinter.filedialog',
+    ],
     hookspath=[], hooksconfig={}, runtime_hooks=[],
     excludes=[], noarchive=False,
 )
