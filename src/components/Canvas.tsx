@@ -56,8 +56,6 @@ export default function Canvas() {
 
   const onPointerUp = useCallback(() => { panRef.current = null }, [])
 
-  // Capture wheel events before React/ancestor handlers can consume them.
-  // The listener is on window, but only handles events whose target is in this canvas.
   useEffect(() => {
     if (!hypothesis) return
 
@@ -68,13 +66,11 @@ export default function Canvas() {
       e.preventDefault()
       e.stopPropagation()
 
-      // Read the latest Zustand state, avoiding stale event-handler closures.
       const { view: current, setView: updateView } = useStore.getState()
       const rect = canvas.getBoundingClientRect()
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1
 
       if (e.ctrlKey || e.metaKey) {
-        // Ctrl/Cmd + scroll = zoom toward cursor
         const cx = e.clientX - rect.left
         const cy = e.clientY - rect.top
         const wx = (cx - current.x) / current.scale
@@ -85,12 +81,10 @@ export default function Canvas() {
       }
 
       if (e.shiftKey) {
-        // Shift + scroll = pan horizontal
         updateView({ x: current.x - (e.deltaX || e.deltaY) * unit })
         return
       }
 
-      // Plain scroll = pan (vertical + horizontal trackpad)
       updateView({
         x: current.x - e.deltaX * unit,
         y: current.y - e.deltaY * unit,
@@ -130,9 +124,9 @@ export default function Canvas() {
     >
       <div id="world" style={worldStyle}>
         {anatomyVisible && hypothesis.anatomyCompartments.map(a => <AnatomyEl key={a.id} anatomy={a} />)}
+        <EdgeLayer />
         {hypothesis.cells.map(c => <CellEl key={c.id} cell={c} />)}
         {hypothesis.nodes.map(n => <NodeEl key={n.id} node={n} />)}
-        <EdgeLayer />
       </div>
     </div>
   )
