@@ -3,11 +3,11 @@
 import os, sys, subprocess, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)   # repo root (has src/, server/, package.json)
+ROOT = os.path.dirname(HERE)
 os.chdir(ROOT)
 
 def run(cmd):
-    print(f"\n▶ {cmd}")
+    print("Building:", cmd)
     r = subprocess.run(cmd, shell=True)
     if r.returncode != 0:
         sys.exit(r.returncode)
@@ -16,12 +16,11 @@ print("[1/3] Building React frontend...")
 vite_cache = os.path.join("node_modules", ".vite")
 if os.path.exists(vite_cache):
     shutil.rmtree(vite_cache)
-if not os.path.exists("node_modules"):
-    run("npm install")
-run("npm run build")   # outputs to ROOT/dist/
+run("npm install")
+run("npm run build")
 
 print("[2/3] Installing Python deps...")
-run(f"{sys.executable} -m pip install flask pyinstaller pillow")
+run(f"{sys.executable} -m pip install flask pyinstaller pillow pystray")
 
 print("[3/3] Packaging with PyInstaller...")
 out_dir = os.path.join(HERE, "dist_app")
@@ -33,4 +32,4 @@ for d in [out_dir, work_dir]:
 spec = os.path.join(HERE, "hypothesis_studio.spec")
 run(f"{sys.executable} -m PyInstaller {spec} --distpath {out_dir} --workpath {work_dir} --noconfirm")
 
-print(f"\n✓ BUILD COMPLETE → {out_dir}")
+print("BUILD COMPLETE ->", out_dir)
