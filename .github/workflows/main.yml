@@ -1,0 +1,56 @@
+name: Build Hypothesis Studio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh && echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Build arm64
+        run: cd mac && bash build_mac.sh arm64
+
+      - name: Make DMG
+        run: |
+          APP="mac/build/dist-arm64/HypothesisStudio.app"
+          OUT="mac/release/HypothesisStudio-macOS.dmg"
+          mkdir -p mac/release mac/build/dmg-stage
+          ditto "$APP" mac/build/dmg-stage/HypothesisStudio.app
+          ln -s /Applications mac/build/dmg-stage/Applications
+          cp mac/dmg_readme.txt "mac/build/dmg-stage/READ ME - How to open.txt"
+          hdiutil create -volname "Hypothesis Studio" -srcfolder mac/build/dmg-stage -ov -format UDZO "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HypothesisStudio-macOS
+          path: mac/release/HypothesisStudio-macOS.dmg
+          retention-days: 30
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Windows app
+        run: python windows/build_win.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HypothesisStudio-Windows
+          path: windows/dist_app/HypothesisStudio/
+          retention-days: 30
