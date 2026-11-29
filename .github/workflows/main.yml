@@ -19,7 +19,7 @@ jobs:
         run: curl -LsSf https://astral.sh/uv/install.sh | sh && echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Build React frontend
-        run: npm install && npm run build
+        run: rm -f package-lock.json && npm install && npm run build
 
       - name: Build arm64
         run: cd mac && bash build_mac.sh arm64
