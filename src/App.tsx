@@ -8,6 +8,7 @@ import AnatomyPanel from './components/AnatomyPanel'
 import PendingPanel from './components/PendingPanel'
 import StoryPanel from './components/StoryPanel'
 import PresentMode from './components/PresentMode'
+import SetupScreen from './components/SetupScreen'
 import './App.css'
 
 export default function App() {
@@ -27,8 +28,17 @@ export default function App() {
   const [showPending, setShowPending] = useState(false)
   const [showStory, setShowStory] = useState(false)
   const [presenting, setPresenting] = useState(false)
+  const [firstLaunch, setFirstLaunch] = useState<boolean | null>(null)
 
-  useEffect(() => { loadHypotheses() }, [])
+  useEffect(() => {
+    fetch('/api/setup/status')
+      .then(r => r.json())
+      .then(d => {
+        setFirstLaunch(d.firstLaunch)
+        if (!d.firstLaunch) loadHypotheses()
+      })
+      .catch(() => { setFirstLaunch(false); loadHypotheses() })
+  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -52,6 +62,9 @@ export default function App() {
     : showStory
       ? <StoryPanel onClose={() => setShowStory(false)} onPresent={handlePresent} />
       : <Inspector />
+
+  if (firstLaunch === null) return null  // loading
+  if (firstLaunch) return <SetupScreen onComplete={() => { setFirstLaunch(false); loadHypotheses() }} />
 
   return (
     <div className={`app${presenting ? ' presenting' : ''}`}>
